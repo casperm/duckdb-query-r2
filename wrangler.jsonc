@@ -1,0 +1,28 @@
+{
+	"name": "duckdb-query-r2",
+	"compatibility_date": "2024-09-23",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"main": ".open-next/worker.js",
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	// R2 bucket bindings
+	"r2_buckets": [
+		{
+			"binding": "DATA_BUCKET",
+			"bucket_name": "duckdb-iceberg-data"
+		},
+		{
+			"binding": "ASSET_BUCKET",
+			"bucket_name": "duck-db-asset"
+		}
+	],
+	"vars": {
+		// Comma-separated list of binding:bucketName:label entries
+		// Must match the r2_buckets bindings above
+		"R2_BUCKETS": "DATA_BUCKET:duckdb-iceberg-data:Data Warehouse"
+	}
+}
