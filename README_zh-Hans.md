@@ -1,8 +1,8 @@
 # DuckDB Query R2
 
-这是一个基于浏览器的 SQL 查询界面，使用 **DuckDB WebAssembly** 来查询存储在 **Cloudflare R2 bucket** 中，使用 **Apache Iceberg** 表格式的数据。
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/casperm/duckdb-query-r2)
 
-![SQL 查询结果](/screenshot-sql-result.png)
+这是一个基于浏览器的 SQL 查询界面，使用 **DuckDB WebAssembly** 来查询存储在 **Cloudflare R2 bucket** 中，使用 **Apache Iceberg** 表格式的数据。
 
 ## 功能特点
 
@@ -66,7 +66,6 @@
     npm install
     ```
 
-
 ## 配置
 
 应用程序依赖特定的环境变量来验证 Cloudflare R2。这些应该设置在您的 `.dev.vars`（用于本地开发）或 Cloudflare Workers secrets 中。
@@ -109,7 +108,7 @@ npm run deploy
 
 ## 优化后的 Prompt
 
-以下是用于生成此应用程序核心逻辑和结构的 Prompt 设计：
+以下是用于生成此应用程序核心逻辑和结构的精炼 Prompt 设计：
 
 > **角色**：专家级 Web 开发人员和数据架构师
 >
@@ -117,13 +116,19 @@ npm run deploy
 >
 > **关键需求**：
 >
-> 1.  **存储**：使用 Cloudflare R2 存储以 Apache Iceberg 格式生成的 TPC-DS 基准数据。
+> 1.  **存储与格式**：使用 Cloudflare R2 以 **Apache Iceberg v2** 格式存储数据，确保完整的元数据合规性。
 > 2.  **查询引擎**：实现 DuckDB WASM 以直接在客户端浏览器中执行 SQL 查询。
-> 3.  **代理层**：创建一个部署在 Cloudflare Workers 上的 Next.js API 路由 (`/api/r2/object`) 来代理 R2 请求。这必须处理 `OPTIONS` (CORS) 和 `RANGE` 请求，以允许 DuckDB 有效地读取部分 Parquet 文件。
-> 4.  **可视化**：整合 Plotly.js 以渲染查询结果的图表（例如，柱状图、折线图、散点图）。
-> 5.  **UI/UX**：
->     - 使用 CodeMirror 获得丰富的 SQL 编辑体验。
->     - 探索 R2 buckets 和 Iceberg 表格的侧边栏。
+> 3.  **代理层**：创建一个部署在 Cloudflare Workers 上的 Next.js API 路由 (`/api/r2/object`) 来代理 R2 请求 (GET, HEAD, PUT)。这必须处理 `OPTIONS` (CORS) 和 `RANGE` 请求，以允许 DuckDB 有效地读取部分 Parquet 文件。
+> 4.  **数据生成**：实现 TPC-DS 数据生成流水线，在本地生成数据，导出为 Parquet，并自动创建 Iceberg 元数据。
+> 5.  **安全性**：通过 Cloudflare Worker 绑定支持 **临时 S3 凭据**，实现安全的基于会话的 R2 访问。
+> 6.  **可视化**：整合 Plotly.js 以根据查询结果渲染交互式图表（如柱状图、折线图、散点图）。
+> 7.  **UI/UX**：
+>     - 使用 CodeMirror 获得具备语法高亮的丰富 SQL 编辑体验。
+>     - 用于探索 R2 buckets 和 Iceberg 表结构的侧边栏。
 >     - 包含数据表格和图表选项卡的结果面板。
-> 6.  **性能**：确保应用程序从 R2（通过代理或是公开 URL）加载 WASM 二进制文件，以保持初始 bundle 大小较小。
-> 7.  **部署**：配置为通过 OpenNext 部署到 Cloudflare Workers。
+> 8.  **性能**：从 R2 资产存储桶（通过代理）加载 DuckDB WASM 二进制文件，以保持初始应用程序包大小较小。
+> 9.  **部署**：配置为通过 OpenNext 无缝部署到 Cloudflare Workers。
+
+---
+
+本项目及其文档是由 **Google Antigravity** 倾情制作 ❤️。

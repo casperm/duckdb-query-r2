@@ -1,8 +1,8 @@
 # DuckDB Query R2
 
-這是一個基於瀏覽器的 SQL 查詢介面，使用 **DuckDB WebAssembly** 來查詢儲存在 **Cloudflare R2 bucket** 中，使用 **Apache Iceberg** 表格式的數據。
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/casperm/duckdb-query-r2)
 
-![SQL 查詢結果](/screenshot-sql-result.png)
+這是一個基於瀏覽器的 SQL 查詢介面，使用 **DuckDB WebAssembly** 來查詢儲存在 **Cloudflare R2 bucket** 中，使用 **Apache Iceberg** 表格式的數據。
 
 ## 功能特點
 
@@ -108,7 +108,7 @@ npm run deploy
 
 ## 優化後的 Prompt
 
-以下是用於生成此應用程式核心邏輯和結構的 Prompt 設計：
+以下是用於生成此應用程式核心邏輯和結構的精煉 Prompt 設計：
 
 > **角色**：專家級 Web 開發人員和數據架構師
 >
@@ -116,13 +116,19 @@ npm run deploy
 >
 > **關鍵需求**：
 >
-> 1.  **儲存**：使用 Cloudflare R2 儲存以 Apache Iceberg 格式生成的 TPC-DS 基準數據。
+> 1.  **儲存與格式**：使用 Cloudflare R2 以 **Apache Iceberg v2** 格式儲存數據，確保完整的元數據合規性。
 > 2.  **查詢引擎**：實作 DuckDB WASM 以直接在客戶端瀏覽器中執行 SQL 查詢。
-> 3.  **代理層**：創建一個部署在 Cloudflare Workers 上的 Next.js API 路由 (`/api/r2/object`) 來代理 R2 請求。這必須處理 `OPTIONS` (CORS) 和 `RANGE` 請求，以允許 DuckDB 有效地讀取部分 Parquet 檔案。
-> 4.  **視覺化**：整合 Plotly.js 以渲染查詢結果的圖表（例如，長條圖、折線圖、散佈圖）。
-> 5.  **UI/UX**：
->     - 使用 CodeMirror 獲得豐富的 SQL 編輯體驗。
->     - 探索 R2 buckets 和 Iceberg 表格的側邊欄。
+> 3.  **代理層**：創建一個部署在 Cloudflare Workers 上的 Next.js API 路由 (`/api/r2/object`) 來代理 R2 請求 (GET, HEAD, PUT)。這必須處理 `OPTIONS` (CORS) 和 `RANGE` 請求，以允許 DuckDB 有效地讀取部分 Parquet 檔案。
+> 4.  **數據生成**：實作 TPC-DS 數據生成流水線，在本地生成數據，導出為 Parquet，並自動創建 Iceberg 元數據。
+> 5.  **安全性**：透過 Cloudflare Worker 綁定支援 **臨時 S3 憑證**，實現安全的基於工作階段的 R2 存取。
+> 6.  **視覺化**：整合 Plotly.js 以根據查詢結果渲染互動式圖表（如長條圖、折線圖、散佈圖）。
+> 7.  **UI/UX**：
+>     - 使用 CodeMirror 獲得具備語法高亮的豐富 SQL 編輯體驗。
+>     - 用於探索 R2 buckets 和 Iceberg 表結構的側邊欄。
 >     - 包含數據表格和圖表標籤頁的結果面板。
-> 6.  **效能**：確保應用程式從 R2（透過代理或是公開 URL）加載 WASM 二進位檔案，以保持初始 bundle 大小較小。
-> 7.  **部署**：配置為透過 OpenNext 部署到 Cloudflare Workers。
+> 8.  **效能**：從 R2 資產儲存桶（透過代理）加載 DuckDB WASM 二進位檔案，以保持初始應用程式包大小較小。
+> 9.  **部署**：配置為透過 OpenNext 無縫部署到 Cloudflare Workers。
+
+---
+
+本項目及其文檔是由 **Google Antigravity** 傾情製作 ❤️。

@@ -1,10 +1,10 @@
 # DuckDB Query R2
 
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/casperm/duckdb-query-r2)
+
 A browser-based SQL query interface that runs **DuckDB WebAssembly** to query data stored in **Cloudflare R2 buckets** using the **Apache Iceberg** table format.
 
 [繁體中文 (Traditional Chinese)](/README_zh-Hant.md) | [简体中文 (Simplified Chinese)](/README_zh-Hans.md)
-
-![SQL Query Result](./public/screenshot-sql-result.png)
 
 ## Features
 
@@ -68,7 +68,6 @@ Browser-based query engines like DuckDB WASM require Cross-Origin Resource Shari
     npm install
     ```
 
-
 ## Configuration
 
 The application relies on specific environment variables to authenticate with Cloudflare R2. These should be set in your `.dev.vars` (for local dev) or Cloudflare Workers secrets.
@@ -111,7 +110,7 @@ npm run deploy
 
 ## The Refined Prompt
 
-Below is the prompt design used to generate the core logic and structure of this application:
+Below is the refined prompt design used to generate the core logic and structure of this application:
 
 > **Role**: Expert Web Developer & Data Architect
 >
@@ -119,13 +118,19 @@ Below is the prompt design used to generate the core logic and structure of this
 >
 > **Key Requirements**:
 >
-> 1.  **Storage**: Use Cloudflare R2 to store generated TPC-DS benchmark data in Apache Iceberg format.
+> 1.  **Storage & Format**: Use Cloudflare R2 to store data in **Apache Iceberg v2** format, ensuring full metadata compliance.
 > 2.  **Query Engine**: Implement DuckDB WASM to run SQL queries directly in the client browser.
-> 3.  **Proxy Layer**: Create a Next.js API route (`/api/r2/object`) deployed on Cloudflare Workers to proxy R2 requests. This MUST handle `OPTIONS` (CORS) and `RANGE` requests to allow DuckDB to read partial Parquet files efficiently.
-> 4.  **Visualization**: Integate Plotly.js to render charts from query results (e.g., Bar, Line, Scatter).
-> 5.  **UI/UX**:
->     - Use CodeMirror for a rich SQL editing experience.
->     - Sidebar for exploring R2 buckets and Iceberg tables.
->     - Results panel with Data Table and Chart tabs.
-> 6.  **Performance**: Ensure the app loads WASM binaries from R2 (via the proxy or public URL) to keep the initial bundle size low.
-> 7.  **Deployment**: Configure for deployment via OpenNext to Cloudflare Workers.
+> 3.  **Proxy Layer**: Create a Next.js API route (`/api/r2/object`) deployed on Cloudflare Workers to proxy R2 requests (GET, HEAD, PUT). This MUST handle `OPTIONS` (CORS) and `RANGE` requests to allow DuckDB to read partial Parquet files efficiently.
+> 4.  **Data Generation**: Implement a TPC-DS data generation pipeline that generates data locally, exports to Parquet, and automates Iceberg metadata creation.
+> 5.  **Security**: Support **Temporary S3 Credentials** via Cloudflare Worker bindings for secure, session-based R2 access.
+> 6.  **Visualization**: Integrate Plotly.js to render interactive charts from query results (e.g., Bar, Line, Scatter).
+> 7.  **UI/UX**:
+>     - CodeMirror for a rich SQL editing experience with syntax highlighting.
+>     - Sidebar for exploring R2 buckets and Iceberg table structures.
+>     - Tabbed results panel for Data Tables and Plotly Charts.
+> 8.  **Performance**: Serve DuckDB WASM binaries from an R2 asset bucket (via proxy) to keep the initial application bundle size low.
+> 9.  **Deployment**: Configure for seamless deployment via OpenNext to Cloudflare Workers.
+
+---
+
+This project and its documentation were produced with ❤️ using **Google Antigravity**.
